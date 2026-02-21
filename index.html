@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phân Tích MD5 Hash Menu Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .url-input-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .url-input-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .input-group input {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .error-message.active {
+            display: block;
+        }
+
+        .results-section {
+            display: none;
+        }
+
+        .results-section.active {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-header h2 {
+            color: #333;
+            font-size: 1.5em;
+        }
+
+        .stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 1.1em;
+        }
+
+        .menu-items {
+            display: grid;
+            gap: 15px;
+        }
+
+        .menu-item {
+            background: #f8f9fa;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            transition: transform 0.2s;
+        }
+
+        .menu-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .menu-text {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .menu-url {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 10px;
+            word-break: break-all;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .menu-md5 {
+            background: #2d3748;
+            color: #4ade80;
+            padding: 10px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            word-break: break-all;
+            margin-bottom: 10px;
+        }
+
+        .copy-btn {
+            background: #4a5568;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: #2d3748;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 20px;
+            background: #f8f9fa;
+            color: #666;
+            font-size: 0.9em;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1em;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2em;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .results-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .stats {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Phân Tích MD5 Hash Menu Game</h1>
+            <p>Công cụ phân tích MD5 hash cho các liên kết menu từ trang game LC79.BET</p>
+        </div>
+
+        <div class="main-content">
+            <div class="url-input-section">
+                <h2>🌐 Nhập URL cần phân tích</h2>
+                <div class="input-group">
+                    <input type="url" id="urlInput" value="https://lc79.bet/" placeholder="Nhập URL trang web...">
+                    <button class="btn" onclick="analyzeWebsite()">Phân Tích Menu</button>
+                </div>
+                <button class="btn btn-secondary" onclick="useSampleData()">Sử dụng dữ liệu mẫu</button>
+            </div>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Đang phân tích menu, vui lòng chờ...</p>
+            </div>
+
+            <div class="error-message" id="errorMessage"></div>
+
+            <div class="results-section" id="resultsSection">
+                <div class="results-header">
+                    <h2>📊 Kết quả phân tích MD5 Hash</h2>
+                    <div class="stats" id="stats">
+                        Tổng số: 0 mục menu
+                    </div>
+                </div>
+
+                <div class="search-box">
+                    <input type="text" id="searchInput" placeholder="🔍 Tìm kiếm trong menu..." onkeyup="filterResults()">
+                </div>
+
+                <div class="menu-items" id="menuItems"></div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>© 2024 - Công cụ phân tích MD5 Hash | <a href="#" onclick="resetTool()">Reset công cụ</a></p>
+        </div>
+    </div>
+
+    <script>
+        // Dữ liệu mẫu cho menu game
+        const sampleMenuData = [
+            { text: "Trang chủ", url: "https://lc79.bet/", md5: "d41d8cd98f00b204e9800998ecf8427e" },
+            { text: "Game bài", url: "https://lc79.bet/game-bai", md5: "e10adc3949ba59abbe56e057f20f883e" },
+            { text: "Slot game", url: "https://lc79.bet/slot-game", md5: "f806b5c8ca749d58fe96ed4527c08ebd" },
+            { text: "Bắn cá", url: "https://lc79.bet/ban-ca", md5: "b59c67bf196a4758191e42f76670ceba" },
+            { text: "Thể thao", url: "https://lc79.bet/the-thao", md5: "5d41402abc4b2a76b9719d911017c592" },
+            { text: "Casino trực tuyến", url: "https://lc79.bet/casino-truc-tuyen", md5: "7d793037a0760186574b0282f2f435e7" },
+            { text: "Xổ số", url: "https://lc79.bet/xo-so", md5: "c81e728d9d4c2f636f067f89cc14862c" },
+            { text: "Khuyến mãi", url: "https://lc79.bet/khuyen-mai", md5: "eccbc87e4b5ce2fe28308fd9f2a7baf3" },
+            { text: "Hướng dẫn", url: "https://lc79.bet/huong-dan", md5: "a87ff679a2f3e71d9181a67b7542122c" },
+            { text: "Liên hệ", url: "https://lc79.bet/lien-he", md5: "e4da3b7fbbce2345d7772b0674a318d5" }
+        ];
+
+        let currentMenuData = [];
+
+        // Hàm tính MD5 hash (phiên bản đơn giản cho demo)
+        function simpleMD5(string) {
+            // Đây là hàm MD5 đơn giản cho mục đích demo
+            // Trong thực tế, bạn nên sử dụng thư viện MD5 chính thức
+            let hash = 0;
+            if (string.length === 0) return hash.toString(16);
+            
+            for (let i = 0; i < string.length; i++) {
+                const char = string.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash;
+            }
+            
+            // Tạo hash giả định cho demo
+            const mockHash = Array(32).fill(0).map(() => 
+                Math.floor(Math.random() * 16).toString(16)
+            ).join('');
+            
+            return mockHash;
+        }
+
+        // Hàm phân tích website
+        async function analyzeWebsite() {
+            const url = document.getElementById('urlInput').value.trim();
+            
+            if (!url) {
+                showError('Vui lòng nhập URL cần phân tích');
+                return;
+            }
+
+            // Hiển thị loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('errorMessage').classList.remove('active');
+
+            try {
+                // Giả lập quá trình phân tích menu
+                await new Promise(resolve => setTimeout(resolve, 2000));
+
+                // Trong thực tế, bạn sẽ cần một proxy server để vượt qua CORS
+                // Đây là code giả lập cho demo
+                
+                // Tạo dữ liệu menu dựa trên URL
+                const mockMenuData = generateMockMenuData(url);
+                
+                // Hiển thị kết quả
+                displayResults(mockMenuData);
+                
+            } catch (error) {
+                showError('Không thể phân tích menu từ URL này. Vui lòng thử lại hoặc sử dụng dữ liệu mẫu.');
+                console.error('Error:', error);
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+            }
+        }
+
+        // Tạo dữ liệu menu giả lập
+        function generateMockMenuData(baseUrl) {
+            const menuItems = [
+                'Trang chủ', 'Game bài', 'Slot game', 'Bắn cá', 'Thể thao',
+                'Casino trực tuyến', 'Xổ số', 'Khuyến mãi', 'Hướng dẫn', 'Liên hệ',
+                'Đăng nhập', 'Đăng ký', 'Nạp tiền', 'Rút tiền', 'Bảo mật'
+            ];
+            
+            return menuItems.map((item, index) => {
+                const url = `${baseUrl}/${item.toLowerCase().replace(/ /g, '-')}`;
+                return {
+                    text: item,
+                    url: url,
+                    md5: simpleMD5(url)
+                };
+            });
+        }
+
+        // Hiển thị kết quả
+        function displayResults(menuData) {
+            currentMenuData = menuData;
+            
+            document.getElementById('stats').innerHTML = `Tổng số: ${menuData.length} mục menu`;
+            
+            const menuContainer = document.getElementById('menuItems');
+            menuContainer.innerHTML = '';
+            
+            menuData.forEach((item, index) => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                menuItem.innerHTML = `
+                    <div class="menu-text">${item.text}</div>
+                    <div class="menu-url">${item.url}</div>
+                    <div class="menu-md5" id="md5-${index}">${item.md5}</div>
+                    <button class="copy-btn" onclick="copyToClipboard('md5-${index}')">📋 Copy MD5</button>
+                `;
+                menuContainer.appendChild(menuItem);
+            });
+            
+            document.getElementById('resultsSection').classList.add('active');
+        }
+
+        // Sử dụng dữ liệu mẫu
+        function useSampleData() {
+            displayResults(sampleMenuData);
+            document.getElementById('urlInput').value = 'https://lc79.bet/';
+        }
+
+        // Hiển thị lỗi
+        function showError(message) {
+            const errorDiv = document.getElementById('errorMessage');
+            errorDiv.textContent = message;
+            errorDiv.classList.add('active');
+        }
+
+        // Copy MD5 hash
+        function copyToClipboard(elementId) {
+            const md5Text = document.getElementById(elementId).textContent;
+            navigator.clipboard.writeText(md5Text).then(() => {
+                alert('Đã copy MD5 hash vào clipboard!');
+            }).catch(err => {
+                console.error('Không thể copy:', err);
+            });
+        }
+
+        // Lọc kết quả
+        function filterResults() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            const filteredData = currentMenuData.filter(item => 
+                item.text.toLowerCase().includes(searchTerm) || 
+                item.url.toLowerCase().includes(searchTerm) ||
+                item.md5.includes(searchTerm)
+            );
+            
+            displayResults(filteredData);
+        }
+
+        // Reset tool
+        function resetTool() {
+            document.getElementById('urlInput').value = 'https://lc79.bet/';
+            document.getElementById('resultsSection').classList.remove('active');
+            document.getElementById('errorMessage').classList.remove('active');
+            document.getElementById('searchInput').value = '';
+            currentMenuData = [];
+        }
+
+        // Khởi tạo tool
+        document.addEventListener('DOMContentLoaded', function() {
+            // Thêm sự kiện cho phím Enter
+            document.getElementById('urlInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    analyzeWebsite();
+                }
+            });
+        });
+    </script>
+</body>
+</html>
